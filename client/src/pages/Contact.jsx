@@ -1,16 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import Avatar from '../assets/Images/avatar-two.png';
 import gsap from 'gsap';
 import { validate } from '../validation/index.js';
+import {
+  selectContactStatus,
+  statusReset,
+  submitContactForm,
+} from '../features/contact/contactSlice';
+
+const emptyForm = { email: '', name: '', message: '' };
+
+const statusMessages = {
+  pending: '📧 Hold tight while we send your message',
+  succeeded: '✅ Email received, I will respond asap!',
+  failed: '🤔 Email failed, please try again.',
+};
+
 const Contact = () => {
-  const [sending, setSending] = useState('');
-  const [formData, setFormData] = useState({
-    email: '',
-    name: '',
-    message: '',
-  });
+  const dispatch = useDispatch();
+  const status = useSelector(selectContactStatus);
+  const [formData, setFormData] = useState(emptyForm);
   const [formError, setFormError] = useState(null);
   const contactRef = useRef(null);
+
+  // Don't show the last submission's result when coming back to this page
+  useEffect(() => () => dispatch(statusReset()), [dispatch]);
 
   useEffect(() => {
     gsap.from(contactRef.current.children, {
@@ -29,39 +44,32 @@ const Contact = () => {
   const handleChange = async (event) => {
     const { name, value } = event.target;
     setFormData((prevFormData) => ({ ...prevFormData, [name]: value }));
-    try {
-      const payload = { [name]: value };
-      const res = await validate(payload);
-      setFormError(res);
-    } catch (error) {
-      console.log('There was an error:', error);
-    }
+    // Re-validate only this field, keeping any errors on the other fields
+    const res = await validate({ [name]: value });
+    setFormError((prev) => {
+      const next = [
+        ...(prev || []).filter((error) => error.key !== name),
+        ...(res || []),
+      ];
+      return next.length ? next : null;
+    });
   };
 
   // submission and joi validation
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const formElement = e.target.closest('form');
-    const formToSend = new FormData(formElement);
-    setSending('📧 Hold tight while we send your message');
-    formToSend.append('access_key', 'd42806d5-a27e-4db5-a11c-183f4bec2ee0');
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      body: formToSend,
-    });
+    const errors = await validate(formData);
+    if (errors) {
+      setFormError(errors);
+      return;
+    }
 
-    const result = await response.json();
-
-    if (result.success) {
-      setSending('✅ Email received, I will respond asap!');
-      setFormData({
-        email: '',
-        name: '',
-        message: '',
-      });
-    } else {
-      setSending('🤔 Email failed, please try again.');
+    try {
+      await dispatch(submitContactForm(formData)).unwrap();
+      setFormData(emptyForm);
+    } catch {
+      // Failure is shown via the slice's status
     }
   };
   return (
@@ -77,11 +85,7 @@ const Contact = () => {
         <div className="contact__copyright">
           <p> Evan Parker ⓒ {year}</p>
 
-          <form
-            className="contact__form"
-            action="https://api.web3forms.com/submit"
-            method="POST"
-          >
+          <form className="contact__form" onSubmit={handleSubmit} noValidate>
             <div
               className="error-container"
               style={{ height: formError ? 'auto' : '0' }}
@@ -95,11 +99,6 @@ const Contact = () => {
                   ) : null
                 )}
             </div>
-            <input
-              type="hidden"
-              name="access_key"
-              value="d42806d5-a27e-4db5-a11c-183f4bec2ee0"
-            ></input>
             <label htmlFor="email"></label>
 
             <input
@@ -159,7 +158,7 @@ const Contact = () => {
             <button
               type="submit"
               className="contact__contact-btn"
-              onClick={handleSubmit}
+              disabled={status === 'pending'}
             >
               <div className="contact__contact-btn-container">
                 <p className="contact__contact-btn-text">Contact Me</p>
@@ -168,7 +167,7 @@ const Contact = () => {
                 <p className="contact__contact-btn-inner-text">Now!</p>
               </div>
             </button>
-            {sending && <p>{sending}</p>}
+            {statusMessages[status] && <p>{statusMessages[status]}</p>}
           </form>
           {/* scroll to top button- nested */}
         </div>

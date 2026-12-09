@@ -22,10 +22,11 @@ const About = () => {
         My name is Evan Parker, and I am software engineer born and raised in
         South London. I use React, Next JS, TypeScript, GraphQL, MongoDB, and
         MySQL to build full stack apps and solve complex problems. I have worked
-        professionally in the tech industry for 3 years, as a Frontend Engineer
+        professionally in the tech industry for 4 years, as a Frontend Engineer
         for fintech company Foundry OS, Full Stack Developer at the Science
         Museum, and in the Royal Academy of Arts' Digital Product and
-        Infrastructure team.
+        Infrastructure team. I currently freelance as a Frontend Developer for
+        FiddleQuest.
         <br />
         <br />
         Notable projects include working on the SMG's Collections Online 2.0
@@ -45,6 +46,15 @@ const About = () => {
         that helps companies build and launch fintech products faster, acting as
         a flexible orchestration layer between client's apps and different
         providers (payments, KYC, accounts, fraud, etc.).
+        <br />
+        <br />
+        Since January 2026 I have been freelancing for FiddleQuest, an online
+        violin and fiddle learning platform for students, parents and teachers.
+        Working in a remote team on a Ruby on Rails stack, I rebuilt the reward
+        badges and levels system, created a practice tracker for logging
+        practice and setting goals, built a player for the play-along jam
+        recordings, and redesigned the site navigation, with RSpec tests and
+        PR-based code review throughout.
         <br />
         <br />
         I am an alumni at The Jump Digital School, where i took their 5 month

@@ -6,5 +6,5 @@ export const formSchema = {
     .trim()
     .email({ minDomainSegments: 2, tlds: { allow: false } }),
   name: joi.string().trim().min(1).max(40),
-  message: joi.string().trim().min(1).max(40),
+  message: joi.string().trim().min(1).max(2000),
 };

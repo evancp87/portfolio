@@ -156,6 +156,14 @@
   .projects__source-code-live {
     cursor: pointer;
   }
+
+  &.projects__source-code--live-only {
+    justify-content: flex-start;
+
+    .projects__source-code-live {
+      margin-left: 2em;
+    }
+  }
   .projects__source-code-container {
     gap: 1em;
     @include a.flexbox-config($flex-direction: row, $align-items: center);
@@ -181,7 +189,14 @@
     color: white;
     background-color: #69cf95;
     font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
     @include a.flexbox-config($align-items: center);
+
+    &:hover,
+    &[aria-pressed='true'] {
+      background-color: #3e3eff;
+    }
   }
 }
 
